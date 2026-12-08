@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "atlas-skills",
+  "description": "Claude Code skills from atlasopsec, packaged as plugins.",
+  "owner": {
+    "name": "atlasopsec",
+    "url": "https://github.com/atlasopsec"
+  },
+  "plugins": [
+    {
+      "name": "deps",
+      "source": "./plugins/deps",
+      "description": "Dependency and merge workflows: merge Dependabot's green patch and minor updates under a standing permission, and set a project up for it.",
+      "category": "development",
+      "tags": ["dependabot", "dependencies", "github", "merging"]
+    }
+  ]
+}

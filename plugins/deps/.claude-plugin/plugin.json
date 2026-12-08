@@ -1,0 +1,12 @@
+{
+  "name": "deps",
+  "description": "Dependency and merge workflows: merge Dependabot's green patch and minor updates under a standing permission, and set a project up for it.",
+  "author": {
+    "name": "atlasopsec",
+    "url": "https://github.com/atlasopsec"
+  },
+  "homepage": "https://github.com/atlasopsec/atlas-skills",
+  "repository": "https://github.com/atlasopsec/atlas-skills",
+  "license": "MIT",
+  "keywords": ["dependabot", "dependencies", "github", "merging"]
+}
