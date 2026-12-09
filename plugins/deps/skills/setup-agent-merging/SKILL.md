@@ -1,12 +1,12 @@
 ---
 name: setup-agent-merging
-description: Turn on agent merging of Dependabot's patch and minor updates in this repository, once. Opens a PR that adds the README's "Agent merging" section, removes the merge deny rules from .claude/settings.json, and enables the deps plugin, then explains how to schedule /deps:merge-dependabot weekly. Started only by a person typing /deps:setup-agent-merging.
+description: Set this repository up for agent merging of Dependabot's patch and minor updates, once. Opens a PR that adds the README's "Agent merging" section (the policy, and the files to read release notes against), removes the merge deny rules from .claude/settings.json, and enables the deps plugin, then explains how to schedule /deps:merge-dependabot weekly. Started only by a person typing /deps:setup-agent-merging.
 disable-model-invocation: true
 ---
 
 # Set up agent merging
 
-This turns on agent merging for one repository, so that `/deps:merge-dependabot` can merge Dependabot's green patch and minor updates. Letting an agent merge is a policy change. Everything this skill changes goes in one PR for the repository's owner to read and merge. Merging that PR is the approval, so never merge it yourself.
+This sets one repository up for `/deps:merge-dependabot`, which merges Dependabot's green patch and minor updates. That skill merges by default unless the README says Off or a deny rule blocks it, so in most projects the deny rules are what stop it today. Removing them and writing the policy down is a policy change. Everything this skill changes goes in one PR for the repository's owner to read and merge. Merging that PR is the approval, so never merge it yourself.
 
 ## 0. Check the repository first
 
@@ -31,7 +31,9 @@ Create a branch from `origin/main` (for example `agent-merging`) and make these 
 
 ### a. The README section
 
-Add this section to `README.md`. Put it where the README talks about contributing, dependencies, or CI if it has such a place, otherwise at the end. Match the README's heading level. Fill in the file list from step 1, and leave the rest as written: `merge-dependabot` checks for the word **On** and for the list.
+Add this section to `README.md`. If there's no `README.md`, create one in the same PR: the repository's name as a heading, then this section. Say so in the PR description. A README with another name (`readme.md`, `README.rst`) doesn't count, since merge-dependabot reads `README.md`: ask whether to rename it or add `README.md` beside it.
+
+Put it where the README talks about contributing, dependencies, or CI if it has such a place, otherwise at the end. Match the README's heading level. Fill in the file list from step 1, and leave the rest as written: `merge-dependabot` reads this section for the word **Off** and for the list.
 
 ````markdown
 ## Agent merging
@@ -42,7 +44,7 @@ It merges only when every check that should run on the PR's latest commit ran an
 
 ```
 ---
-Merged by an agent on green CI (standing permission: README, "Agent merging").
+Merged by an agent on green CI (/deps:merge-dependabot).
 ```
 
 Release notes are read against:
@@ -50,7 +52,7 @@ Release notes are read against:
 - `path/one`: why it matters
 - `path/two`: why it matters
 
-The steps are the `merge-dependabot` skill's, from the `deps` plugin (https://github.com/atlasopsec/atlas-skills), enabled in `.claude/settings.json`. Run it with `/deps:merge-dependabot`, or `/deps:merge-dependabot review` to merge nothing. Claude never starts it on its own. To turn agent merging off, change **On** to **Off**, or delete this section.
+The steps are the `merge-dependabot` skill's, from the `deps` plugin (https://github.com/atlasopsec/atlas-skills), enabled in `.claude/settings.json`. Run it with `/deps:merge-dependabot`, or `/deps:merge-dependabot review` to merge nothing. Claude never starts it on its own. To turn agent merging off, change **On** to **Off**. Deleting this section doesn't turn it off: `merge-dependabot` merges by default.
 ````
 
 ### b. Remove the merge deny rules
@@ -100,4 +102,4 @@ Only the person can create the schedule. It lives in their Claude account, not i
 - Creating the task on claude.ai with the repository selected, instead of with the remote tools.
 - A local scheduled task in the Claude desktop app. It uses local settings, so the plugin loads, but it only runs while the computer is on and awake.
 
-Until the README PR is merged, a scheduled run treats itself as a review and merges nothing. That makes the first scheduled run a safe test.
+Until the PR is merged, any merge deny rules on `main` keep a scheduled run to a review. If `main` has no deny rules, a scheduled run merges even before then. For a safe first test, set the schedule's prompt to `/deps:merge-dependabot review`, and change it once the PR is merged.

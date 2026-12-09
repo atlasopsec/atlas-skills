@@ -1,13 +1,13 @@
 ---
 name: merge-dependabot
-description: Review this repository's open Dependabot PRs, merge the green patch and minor updates under the standing permission in the project's README ("Agent merging"), and report what was left for a person. Started only by a person or a scheduled task typing /deps:merge-dependabot; `/deps:merge-dependabot review` reports without merging.
+description: Review this repository's open Dependabot PRs, merge the green patch and minor updates unless the project has turned agent merging off, and report what was left for a person. Started only by a person or a scheduled task typing /deps:merge-dependabot; `/deps:merge-dependabot review` reports without merging.
 argument-hint: "[review]"
 disable-model-invocation: true
 ---
 
 # Merge Dependabot's updates
 
-This skill merges Dependabot's patch and minor updates when a project has turned agent merging on in its README's "Agent merging" section. That section is the standing permission: it covers Dependabot's patch and minor updates and nothing else. Don't assume branch protection will catch a mistake. Many repos (private ones on GitHub's free plan, for a start) have none, so nothing on GitHub stops a merge with red or missing checks. Every check below is yours to make, and a merge may deploy to production as soon as it lands.
+This skill merges Dependabot's patch and minor updates. Typing `/deps:merge-dependabot` (or a schedule someone set up to type it) is the permission, and it covers Dependabot's patch and minor updates and nothing else. A project can turn it off (step 1). Don't assume branch protection will catch a mistake. Many repos (private ones on GitHub's free plan, for a start) have none, so nothing on GitHub stops a merge with red or missing checks. Every check below is yours to make, and a merge may deploy to production as soon as it lands.
 
 Arguments: `$ARGUMENTS`. If they say `review` (or ask for a dry run), merge nothing: do steps 1 to 3 and report what you would have merged.
 
@@ -21,17 +21,17 @@ Check that `gh api repos/<owner>/<repo>` answers. If `gh` is missing, isn't sign
 
 ## 1. Check that merging is allowed
 
-Read `README.md` and `.claude/settings.json` from `origin/main` (`git show origin/main:<path>`), not from whatever branch is checked out. `main` is what was approved, and a branch that turns agent merging on says it's on before `main` does.
+Agent merging is on unless the project turns it off. Read `README.md` and `.claude/settings.json` from `origin/main` (`git show origin/main:<path>`), not from whatever branch is checked out: `main` is what was agreed, and a branch can say anything.
 
 Treat this run as a review, and say why in the report, if:
 
-- the README has no "Agent merging" section, or the section doesn't say agent merging is on;
-- `.claude/settings.json` still has a deny rule that blocks merging, such as `Bash(gh pr merge *)` or `mcp__github__merge_pull_request`, or any deny or ask rule that would match the `gh api -X PUT …/merge` call in step 4. Nobody is there to answer an ask in a scheduled run;
+- the README's "Agent merging" section says Off;
+- `.claude/settings.json` has a deny rule that blocks merging, such as `Bash(gh pr merge *)` or `mcp__github__merge_pull_request`, or any deny or ask rule that would match the `gh api -X PUT …/merge` call in step 4. Nobody is there to answer an ask in a scheduled run;
 - the repository has no workflow in `.github/workflows/` that runs on `pull_request` or `pull_request_target`. Merging on green CI means nothing without CI.
 
-If `.claude/settings.json` doesn't exist on `main`, nothing in the project denies merging: carry on. The README section is still the switch. The session's own permission settings still apply, and a refusal from them stops the run, as step 4 says.
+A missing `README.md`, or a README with no "Agent merging" section, doesn't turn merging off. Neither does a missing `.claude/settings.json`: then nothing in the project denies merging. The session's own permission settings still apply, and a refusal from them stops the run, as step 4 says.
 
-From the README's "Agent merging" section, take the list of files to read release notes against (step 2). It's a short list of paths such as Dockerfiles, build configs, and the code that depends most on a library's behaviour. If the section has no list, find where the code uses each updated package yourself.
+If the README has an "Agent merging" section, take from it the list of files to read release notes against (step 2). It's a short list of paths such as Dockerfiles, build configs, and the code that depends most on a library's behaviour. With no list, find where the code uses each updated package yourself.
 
 ## 2. Decide what each PR is
 
@@ -84,11 +84,11 @@ Then:
 
 Merge one at a time, so that if a deploy breaks, it points at one PR.
 
-1. Add the agent merge footer as the last lines of the PR's description (`gh api -X PATCH repos/<owner>/<repo>/pulls/N -f body=<whole body with footer>`). Anyone reading the PR later should see that an agent merged it and under what permission:
+1. Add the agent merge footer as the last lines of the PR's description (`gh api -X PATCH repos/<owner>/<repo>/pulls/N -f body=<whole body with footer>`). Anyone reading the PR later should see that an agent merged it, and how:
 
    ```
    ---
-   Merged by an agent on green CI (standing permission: README, "Agent merging").
+   Merged by an agent on green CI (/deps:merge-dependabot).
    ```
 
 2. Squash-merge, pinned to the SHA you checked, so that a commit pushed in the meantime can't be merged unchecked:

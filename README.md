@@ -8,14 +8,14 @@ Claude Code skills, packaged as a [plugin marketplace](https://code.claude.com/d
 
 | Skill | What it does |
 |---|---|
-| `/deps:merge-dependabot` | Reviews the repository's open Dependabot PRs and merges the green patch and minor updates, one at a time, under the standing permission in the project's README ("Agent merging"). It reports what it left for a person: majors, red or missing checks, release notes that need a judgment, and PRs someone has commented on. `/deps:merge-dependabot review` reports without merging. |
-| `/deps:setup-agent-merging` | Run once in a project. It opens a PR that adds the README's "Agent merging" section (with the files to read release notes against), removes the merge deny rules from `.claude/settings.json`, and enables this plugin there. Then it explains how to schedule the weekly run. |
+| `/deps:merge-dependabot` | Reviews the repository's open Dependabot PRs and merges the green patch and minor updates, one at a time. It merges by default: a project turns it off with an "Agent merging" section in its README that says **Off**, or a deny rule in `.claude/settings.json`. It reports what it left for a person: majors, red or missing checks, release notes that need a judgment, and PRs someone has commented on. `/deps:merge-dependabot review` reports without merging. |
+| `/deps:setup-agent-merging` | Run once in a project. It opens a PR that adds the README's "Agent merging" section (the policy, and the files to read release notes against; it creates the README if there isn't one), removes the merge deny rules from `.claude/settings.json`, and enables this plugin there. Then it explains how to schedule the weekly run. |
 
 Both are started only by a person or a scheduled task typing the command (`disable-model-invocation: true`). Claude never starts them on its own.
 
 What `merge-dependabot` checks before every merge:
 
-- Agent merging is on in the README on `main`, and no deny rule in `.claude/settings.json` on `main` blocks merging.
+- The project hasn't turned it off: the README on `main` doesn't say Off, no deny rule in `.claude/settings.json` on `main` blocks merging, the repo has CI on pull requests, and the account can push.
 - The update is a patch or minor. For a 0.x version, a change in the second number counts as a major. A grouped PR is only as safe as its biggest update. `@types/node` never moves past the major in `.node-version`.
 - The release notes say nothing that affects the project, read against the files the README lists.
 - Every check that should run did, and passed, on the PR's latest commit. Which checks should run is worked out from the `paths:` filters in `.github/workflows/*.yml`. It reads check runs, never the combined status endpoint.
